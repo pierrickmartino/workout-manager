@@ -5,6 +5,7 @@
 // never trusted — a malformed or stale-shaped slot deserializes to null, so the
 // caller falls back to a fresh start rather than crashing on a corrupt slot.
 
+import type { Effort } from "./effort.ts";
 import { clearOutbox } from "./finish-outbox-store.ts";
 import { clearBrowserFormDrafts } from "./form-draft-storage.ts";
 import { clearLastSynced } from "./last-synced-store.ts";
@@ -45,16 +46,30 @@ export function loadLiveSession(storage: SlotStorage): LiveSessionState | null {
     // resumed state is well-typed (`string | null`) and its finish mints a key rather
     // than reading an `undefined` (ADR-0060). A keyed slot passes through unchanged.
     // Likewise a slot written before #777 has sets with no Set Type: resolve each to
-    // `working` (an unknown value too) rather than rejecting the slot (ADR-0065).
+    // `working` (an unknown value too) rather than rejecting the slot (ADR-0065). A slot
+    // written before #794 has sets with no Target Effort, which reads as no target.
     return {
       ...parsed,
       idempotencyKey: parsed.idempotencyKey ?? null,
-      sets: parsed.sets.map((set) => ({ ...set, setType: resolveSetType(set.setType) })),
+      sets: parsed.sets.map((set) => ({
+        ...set,
+        setType: resolveSetType(set.setType),
+        targetEffort: storedEffort(set.targetEffort),
+      })),
     };
   } catch {
     // Malformed JSON — fall back to empty rather than propagating the parse error.
     return null;
   }
+}
+
+// A stored Target Effort, or null when it is absent or not a well-formed Effort. It is
+// descriptive only, so a bad one costs the user the hint and never the slot.
+function storedEffort(value: unknown): Effort | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { scale, value: amount } = value as Record<string, unknown>;
+  if ((scale !== "rpe" && scale !== "rir") || typeof amount !== "number") return null;
+  return { scale, value: amount };
 }
 
 // Empty the single slot — used on finish and on idle auto-end, once the

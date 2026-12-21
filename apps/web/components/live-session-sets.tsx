@@ -124,9 +124,9 @@ function CollapsedUnitCard({
       className="flex w-full items-center justify-between gap-3 rounded-sm border border-cyan/40 bg-surface px-4 py-3 text-left opacity-80 transition-opacity hover:opacity-100"
       aria-label={`Expand completed exercise, ${unit.summary}`}
     >
-      <span className="flex items-center gap-2.5 font-mono text-[13px] text-text-secondary">
+      <span className="flex min-w-0 items-center gap-2.5 font-mono text-[13px] text-text-secondary">
         <Check className="h-3.5 w-3.5 shrink-0 text-cyan" aria-hidden />
-        {unit.summary}
+        <span className="min-w-0 break-words">{unit.summary}</span>
       </span>
       <ChevronDown className="h-4 w-4 shrink-0 text-text-muted" aria-hidden />
     </button>
