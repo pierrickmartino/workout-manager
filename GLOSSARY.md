@@ -94,7 +94,7 @@ _Avoid_: RPE/RIR (bare, as the concept name — those are its two scales), diffi
 
 **Target Effort**:
 The **prescribed** Effort on an Exercise Prescription — the plan's "aim for RPE 8 / leave 2 in reserve" target. A plan value, carried across Duplicate, Redeem, Share, and Substitution and left unset by Capture. Distinct from the *logged* Effort (what the user actually felt, on the record) and, in v1, **descriptive**: it feeds the Scheme Preview and the UI but is **not** a Progression input — stepping stays a function of the record, never the plan (ADR-0066).
-_Avoid_: Prescribed RPE (bare), effort goal, intensity target
+_Avoid_: Prescribed RPE (bare), expected RPE (reads as a prediction of how the set will feel, not a target), effort goal, intensity target
 
 **Exercise Note**:
 An optional free-text coaching cue on an Exercise Prescription — a plan-side note about *the movement* ("pause on the chest", "brace hard"). Nullable, length-capped, and HTML-escaped at the write boundary; carried with the Prescription across Duplicate, Redeem, Share, and Substitution, and left unset by Capture (ADR-0065). Distinct from a Set Note, which records what happened on one performed set, and from an Exercise's Execution Steps.
