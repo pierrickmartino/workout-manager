@@ -785,6 +785,8 @@ function Content() {
     // both shapes.
     case "creation-logged": return <AccountScopedLogForm draftId="audit-only-logged" today="2026-09-26" unit="kg" initialRows={() => exercises.slice(0, 3).map((exercise, index) => ({ ...seededPlanRow(index === 2 ? { exerciseId: exercise.id, exerciseName: exercise.name, kind: "distance", unit: "km", sets: "3", reps: "5", loadKind: "bodyweight", loadValue: "" } : { exerciseId: exercise.id, exerciseName: exercise.name, kind: "repetitions", unit: "km", sets: "3", reps: "12", loadKind: CREATION_LOAD_KINDS[index], loadValue: "" }), performedSets: [makePerformedSet()] }))} />;
     case "logging": return <LogSessionForm sessionId={1} prescriptions={prescriptions} today="2026-09-26" unit="kg" />;
+    // `live-resting` is the same screen; the runner completes its first exercise before measuring.
+    case "live-resting":
     case "live": return <LiveSessionScreen session={liveWorkout} today="2026-09-26" defaultRestSeconds={60} keepScreenAwake={false} unit="kg" />;
     case "analytics": return <Analytics />;
     case "home": return <Home />;

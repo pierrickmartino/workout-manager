@@ -549,12 +549,13 @@ export function LiveSessionScreen({
           (the moment the user is most likely looking away from the list). */}
       <div className="sticky top-14 z-20 -mx-6 flex flex-col gap-2.5 border-b border-border bg-base/95 px-6 py-3 backdrop-blur">
         {restEndAt !== null ? (
-          <div className="flex items-center justify-between gap-3">
+          // Wraps where the label and controls do not fit on one line: at 320px, and at 200% text.
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
             <span className="label-mono flex items-center gap-1.5 text-[11px] text-text-muted">
               <Timer className="h-3.5 w-3.5" aria-hidden />
               REST
             </span>
-            <div className="flex items-center gap-2">
+            <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">
               <Button
                 type="button"
                 variant="outline"

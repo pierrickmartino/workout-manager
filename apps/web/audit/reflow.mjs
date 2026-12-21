@@ -111,6 +111,8 @@ const MATRIX_JOURNEYS = ["profile", "sessions", "history", "catalog", "creation"
 // `substitution` joins them with ADR-0143: the Missing equipment? sheet's picker, preview and
 // outcome, the single Substitute's open picker and Restore original are each reached only past a
 // click or a round trip, and every row leads with an Exercise name.
+// `live-resting` is `live` with its first exercise completed: the rest countdown's controls and
+// the collapsed card exist only once a set is done, so `live` never rendered either.
 const NOVEL_JOURNEYS = [
   "correction", "creation-logged", "home", "exercise", "admin", "confirm", "adhoc", "launchpad",
   "levels", "sheet", "protocols", "protocols-live", "set-aside", "passport", "passport-open",
@@ -118,7 +120,20 @@ const NOVEL_JOURNEYS = [
   "based-on", "curated-wave-adopt", "curated-wave-unlogged", "handoff", "session-header", "avatar",
   "history-month", "history-filtered", "sessions-filtered", "admin-home", "ai-audit-log",
   "admin-catalog", "warm-up", "warm-up-replace", "substitution",
+  "live-resting",
 ];
+
+// Interaction a journey needs before it is measured, for a state only a click reaches.
+const PREPARE = {
+  // Completing the current exercise starts the rest countdown and collapses that exercise's card.
+  "live-resting": async page => {
+    const collapsed = page.locator('button[aria-label^="Expand completed exercise"]');
+    while (await collapsed.count() === 0) {
+      await page.locator('button[aria-label^="Complete "]').first().click({ timeout: 5000 });
+    }
+    await page.locator('button[aria-label="Skip rest"]').waitFor({ timeout: 5000 });
+  },
+};
 
 // The 200% ratchet is gone (#572, ADR-0087). `logging`, `live`, `correction` and
 // `creation-logged` were listed here because each held a `rem`-sized grid track in a form field
@@ -208,6 +223,7 @@ async function capture(page, meta) {
   await page.goto(`${BASE}/?${query}`, { timeout: 20000 });
   // `data-journey` carries the query value, so a mount that threw never passes this.
   await page.waitForSelector(`main[data-journey="${meta.journey}"]`, { timeout: 20000 });
+  await PREPARE[meta.journey]?.(page);
   await page.evaluate(() => document.fonts.ready);
   if (meta.textScale !== 1) {
     await page.evaluate(scale => {
