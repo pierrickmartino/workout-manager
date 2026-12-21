@@ -248,6 +248,10 @@ const cases = [
 
 const browser = await chromium.launch({ executablePath: executablePath() });
 const page = await browser.newPage({ viewport: VIEWPORT });
+// Every case starts from empty storage. The Live Session resumes its saved slot, so without this
+// each `live` case after the first measured the first case's short names, not its own fixture.
+// Runs before the page's scripts, so a journey that seeds its own slot still finds it.
+await page.addInitScript(() => localStorage.clear());
 const results = [];
 const failures = [];
 for (const meta of cases) {

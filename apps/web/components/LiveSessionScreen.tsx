@@ -620,7 +620,7 @@ export function LiveSessionScreen({
             className="flex items-center justify-between gap-2 rounded-sm border border-border bg-surface px-3 py-2 text-left transition-colors hover:border-cyan"
             aria-label={`Jump to current exercise, ${onDeck}`}
           >
-            <span className="font-mono text-[12px] text-text-secondary">
+            <span className="min-w-0 break-words font-mono text-[12px] text-text-secondary">
               Next up: <span className="text-text-primary">{onDeck}</span>
             </span>
             <ArrowDown className="h-3.5 w-3.5 shrink-0 text-cyan" aria-hidden />
@@ -635,7 +635,7 @@ export function LiveSessionScreen({
       <LiveWarmUpSuggestion session={session} state={state} unit={weightUnit} />
 
       {following ? (
-        <p className="font-mono text-[12px] text-text-secondary">
+        <p className="break-words font-mono text-[12px] text-text-secondary">
           Then: <span className="text-text-primary">{following}</span>
         </p>
       ) : null}

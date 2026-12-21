@@ -317,6 +317,9 @@ const adminSidebarCases = JOURNEYS.filter(journey => Object.hasOwn(ADMIN_SIDEBAR
 
 const browser = await chromium.launch({ executablePath: executablePath() });
 const page = await browser.newPage({ viewport: VIEWPORT });
+// Empty storage per case, as in `reflow.mjs`: a resumed Live Session would carry the first
+// case's names into every later one.
+await page.addInitScript(() => localStorage.clear());
 const results = [];
 const failures = [];
 for (const meta of [...cases, ...adminSidebarCases]) {
