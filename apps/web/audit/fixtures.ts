@@ -127,11 +127,15 @@ export const substitutionOutcomes: PositionOutcome[] = [
 
 // The live journey's Session: the shared prescriptions plus a two-member Superset with mixed
 // Load kinds, so the set table's member legend and round grouping (ADR-0114) are measured at
-// every width and text size, not only its solo card.
+// every width and text size, not only its solo card. Each carries a Target Effort (#794), one per
+// scale, so the prescription line is measured at its longest.
 export const liveWorkout: WorkoutSession = {
   ...workout,
   prescriptions: [
-    ...prescriptions,
+    ...prescriptions.map((prescription): ExercisePrescription => ({
+      ...prescription,
+      target_effort: { scale: "rpe", value: 7.5 },
+    })),
     ...exercises.slice(3, 5).map((exercise, i): ExercisePrescription => ({
       ...prescriptions[0],
       position: prescriptions.length + i + 1,
@@ -142,6 +146,7 @@ export const liveWorkout: WorkoutSession = {
         : { kind: "bodyweight", text: "bodyweight + 10 kg", added_kg: 10 },
       superset_group: "audit-superset",
       round_rest_seconds: 90,
+      target_effort: { scale: "rir", value: 2 },
     })),
   ],
 };
