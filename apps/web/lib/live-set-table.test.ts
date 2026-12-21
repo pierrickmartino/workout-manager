@@ -276,3 +276,57 @@ test("a member with no prescribed Load reads as its sets and reps alone", () => 
   // Assert
   assert.equal(member.prescriptionText, "2 × 10");
 });
+
+// Target Effort on the prescription line (#794): the plan's aim, always in the RPE scale the
+// row's own column logs in, and never carried into what the user records.
+function sessionAiming(targets: readonly ExercisePrescription["target_effort"][]): LiveSessionState {
+  const session: WorkoutSession = {
+    ...SESSION,
+    prescriptions: SESSION.prescriptions.map((p, i) => ({ ...p, target_effort: targets[i] })),
+  };
+  return liveSessionReducer(initLiveSession(session, "kg"), { type: "START" });
+}
+
+test("a Target Effort closes the prescription line", () => {
+  // Arrange
+  const state = sessionAiming([{ scale: "rpe", value: 7.5 }]);
+
+  // Act
+  const view = setTableView(groupUnits(state)[0], state.currentIndex);
+
+  // Assert
+  assert.equal(view.members[0].prescriptionText, "4 × 5 · BW · RPE 7.5");
+});
+
+test("a Target Effort prescribed in RIR reads in the RPE the column logs", () => {
+  // Arrange
+  const state = sessionAiming([{ scale: "rir", value: 2 }]);
+
+  // Act
+  const view = setTableView(groupUnits(state)[0], state.currentIndex);
+
+  // Assert
+  assert.equal(view.members[0].prescriptionText, "4 × 5 · BW · RPE 8");
+});
+
+test("each Superset member shows its own Target Effort, and one without a target shows none", () => {
+  // Arrange
+  const state = sessionAiming([null, { scale: "rpe", value: 9 }, null]);
+
+  // Act
+  const view = setTableView(groupUnits(state)[1], state.currentIndex);
+
+  // Assert
+  assert.deepEqual(
+    view.members.map((member) => member.prescriptionText),
+    ["3 × 12 · 12 kg · RPE 9", "3 × 8 · BW +10 kg"],
+  );
+});
+
+test("a Target Effort never pre-fills the logged RPE", () => {
+  // Arrange / Act
+  const state = sessionAiming([{ scale: "rpe", value: 7 }]);
+
+  // Assert
+  assert.ok(state.sets.every((set) => set.rpe === null));
+});

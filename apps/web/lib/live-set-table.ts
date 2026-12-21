@@ -14,6 +14,7 @@
 // - a **Superset** names its members with the gym's own A1 / A2 notation and groups its rows
 //   by round, which is the order they are performed in.
 
+import { formatEffort } from "./effort.ts";
 import type { LiveSet, LiveUnit, PreviousReference } from "./live-session.ts";
 import { NO_LOAD } from "./load.ts";
 
@@ -25,7 +26,7 @@ export interface SetTableMember {
   name: string;
   // "A1", "A2"… inside a Superset; null for a solo exercise, whose rows are tagged by set number.
   tag: string | null;
-  // "4 × 5 · BW" — the plan, as compactly as a set row reads.
+  // "4 × 5 · BW · RPE 8" — the plan, as compactly as a set row reads.
   prescriptionText: string;
   // "last 3 × 12 · 10 kg", or each set in turn when they differed; null with no history.
   lastText: string | null;
@@ -97,10 +98,15 @@ export function lastTimeText(previous: readonly PreviousReference[]): string | n
 }
 
 // "4 × 5 · BW". A Prescription with no Load reads as its sets and reps alone, rather than
-// trailing the em dash that stands for "none" elsewhere.
+// trailing the em dash that stands for "none" elsewhere. A Target Effort closes the line, in
+// RPE whichever scale it was prescribed in: the row's effort column logs RPE, so the aim and
+// the entry compare without arithmetic (a read-time projection, ADR-0066).
 function prescriptionText(set: LiveSet): string {
-  const sets = `${set.moduleSetCount} × ${set.prescribedReps}`;
-  return set.prescribedLoadText === NO_LOAD ? sets : `${sets} · ${shortLoadText(set.prescribedLoadText)}`;
+  return [
+    `${set.moduleSetCount} × ${set.prescribedReps}`,
+    ...(set.prescribedLoadText === NO_LOAD ? [] : [shortLoadText(set.prescribedLoadText)]),
+    ...(set.targetEffort === null ? [] : [formatEffort(set.targetEffort, "rpe")]),
+  ].join(" · ");
 }
 
 function membersOf(unit: LiveUnit): SetTableMember[] {

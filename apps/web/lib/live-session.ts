@@ -3,9 +3,11 @@
 // built, holding the sets done so far and which set is current. It has NO
 // server-only imports, so both the Server route and the Client screen can use it.
 
+import type { Effort } from "./effort.ts";
 import { formatLoad, loadToFields, type Load, type LoadKind } from "./load.ts";
 import { resolveSetType, type SetType } from "./set-type-view.ts";
 import { completionGatingItems } from "./session-section.ts";
+import { prescriptionTargetEffort } from "./target-effort-view.ts";
 import type { WeightUnit } from "./weight-unit";
 import type {
   ExercisePrescription,
@@ -58,6 +60,10 @@ export interface LiveSet {
   restSeconds: number | null;
   prescribedReps: string;
   prescribedLoadText: string;
+  // The plan's Target Effort in the scale it was prescribed in, or null when none is set.
+  // Shown beside the prescription and never seeded into `rpe`: a pre-filled effort would
+  // record the plan as what the user felt, and logged effort gates Progression (ADR-0066).
+  targetEffort: Effort | null;
   // The previous performance to beat for this set, aligned by ordinal, or null
   // when the Exercise has no logged set at this ordinal (or none at all).
   previous: PreviousReference | null;
@@ -330,6 +336,7 @@ function buildLiveSet(
     // The prescribed Load is projected into the reader's unit from its numeric fields
     // (like every other Load, #417), not echoed from the stored kg `text`.
     prescribedLoadText: formatLoad(prescription.recommended_load ?? null, unit),
+    targetEffort: prescriptionTargetEffort(prescription),
     previous: previousReference(prescription.previous_performance, setNumber, unit),
     reps: prefillReps(prescription.reps),
     loadKind: load.kind,

@@ -255,6 +255,42 @@ test("a warm-up set's Set Type round-trips through the slot", () => {
   assert.equal(loadLiveSession(storage)?.sets[0].setType, "warm_up");
 });
 
+test("a set's Target Effort round-trips through the slot", () => {
+  // Arrange
+  const storage = fakeStorage();
+  const target = { scale: "rir" as const, value: 2 };
+  const state = inProgress();
+
+  // Act
+  saveLiveSession(storage, {
+    ...state,
+    sets: state.sets.map((set) => ({ ...set, targetEffort: target })),
+  });
+
+  // Assert
+  assert.deepEqual(loadLiveSession(storage)?.sets[0].targetEffort, target);
+});
+
+for (const [name, stored] of [
+  ["absent", undefined],
+  ["malformed", { scale: "borg", value: "8" }],
+] as const) {
+  test(`loadLiveSession resumes a slot whose Target Effort is ${name}, reading it as no target`, () => {
+    // Arrange — a slot written before #794 has no such field; it must NOT purge the slot
+    const storage = fakeStorage();
+    const state = inProgress();
+    const legacy = { ...state, sets: state.sets.map((set) => ({ ...set, targetEffort: stored })) };
+    storage.setItem(LIVE_SESSION_SLOT_KEY, JSON.stringify(legacy));
+
+    // Act
+    const loaded = loadLiveSession(storage);
+
+    // Assert
+    assert.ok(loaded);
+    assert.ok(loaded.sets.every((set) => set.targetEffort === null));
+  });
+}
+
 test("clearLiveSession empties the slot", () => {
   // Arrange
   const storage = fakeStorage();
